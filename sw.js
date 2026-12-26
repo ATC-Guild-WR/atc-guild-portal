@@ -1,4 +1,4 @@
-const CACHE_NAME = "atc-guild-wr-v1";
+const CACHE_NAME = "atc-guild-wr-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
