@@ -1,0 +1,25 @@
+{
+  "name": "ATC Guild (India) — WR Portal",
+  "short_name": "ATC Guild WR",
+  "description": "Membership dues lookup, payment proof submission, circulars, and WR Desk directory.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#071b2f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
