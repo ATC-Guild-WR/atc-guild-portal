@@ -733,6 +733,135 @@
     .action-wa { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
     .action-email { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
     .action-pill:active { transform: scale(0.96); }
+    /* In-Page Install App Banner & Guide Modal */
+    .install-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #071b2f 0%, #0f2d4f 100%);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(7, 27, 47, 0.16);
+    }
+    .install-banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      object-fit: cover;
+      background: #ffffff;
+    }
+    .install-banner-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .install-banner-text strong {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .install-banner-text span {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .install-btn {
+      background: #ffffff;
+      color: #071b2f;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .install-btn:active {
+      transform: scale(0.96);
+    }
+    .install-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .install-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .install-modal {
+      background: #ffffff;
+      color: var(--text-main, #0f172a);
+      width: 100%;
+      max-width: 360px;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .install-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .install-modal-header h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary, #0a2540);
+      margin: 0;
+    }
+    .install-modal-close {
+      background: #f1f5f9;
+      border: none;
+      color: #475569;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .install-modal-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+    .install-modal-body ol {
+      padding-left: 18px;
+      margin-top: 8px;
+    }
+    .install-modal-body li {
+      margin-bottom: 6px;
+    }
+    .install-modal-done {
+      width: 100%;
+      background: var(--primary, #0a2540);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -749,6 +878,16 @@
   </div>
 
   <div class="container">
+    <!-- INSTALL APP BANNER -->
+    <div id="installBanner" class="install-banner" style="display: none;">
+      <img src="icon-192.png" alt="ATC Guild WR" class="install-banner-icon" />
+      <div class="install-banner-text">
+        <strong>Install ATC Guild WR App</strong>
+        <span>One-tap access for dues &amp; circulars</span>
+      </div>
+      <button type="button" class="install-btn" id="installAppBtn">Install</button>
+      <button type="button" class="install-close" id="dismissInstallBtn" aria-label="Dismiss">&times;</button>
+    </div>
     <!-- TAB 1: DUES LOOKUP -->
     <div id="pane-dues" class="tab-pane active">
       <div class="card">
@@ -1223,6 +1362,158 @@
           .catch((err) => console.warn("Service worker registration failed:", err));
       });
     }
+  </script>
+<!-- INSTALL GUIDE MODAL (iOS & Fallback Instructions) -->
+  <div id="installModal" class="install-modal-backdrop" style="display: none;">
+    <div class="install-modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+      <div class="install-modal-header">
+        <h3 id="installModalTitle">Install ATC Guild WR</h3>
+        <button type="button" class="install-modal-close" id="closeInstallModalBtn" aria-label="Close">&times;</button>
+      </div>
+      <div id="installStepsBody" class="install-modal-body"></div>
+      <button type="button" class="install-modal-done" id="gotItInstallBtn">Got it</button>
+    </div>
+  </div>
+<script>
+    (function () {
+      var DISMISS_KEY = "atc_wr_install_dismissed_at";
+      var DISMISS_DAYS = 7;
+      var deferredPrompt = null;
+
+      var banner = document.getElementById("installBanner");
+      var installBtn = document.getElementById("installAppBtn");
+      var dismissBtn = document.getElementById("dismissInstallBtn");
+      var modal = document.getElementById("installModal");
+      var stepsBody = document.getElementById("installStepsBody");
+      var closeModalBtn = document.getElementById("closeInstallModalBtn");
+      var gotItBtn = document.getElementById("gotItInstallBtn");
+
+      if (!banner || !installBtn || !modal) return;
+
+      function isStandalone() {
+        return (
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+          window.navigator.standalone === true
+        );
+      }
+
+      function isDismissedRecently() {
+        try {
+          var saved = Number(localStorage.getItem(DISMISS_KEY) || "0");
+          if (!saved) return false;
+          return Date.now() - saved < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function saveDismissal() {
+        try {
+          localStorage.setItem(DISMISS_KEY, String(Date.now()));
+        } catch (err) {}
+      }
+
+      function showBanner() {
+        if (!isStandalone() && !isDismissedRecently()) {
+          banner.style.display = "flex";
+        }
+      }
+
+      function hideBanner() {
+        banner.style.display = "none";
+      }
+
+      function openGuideModal() {
+        var ua = navigator.userAgent || "";
+        var isIOS =
+          /iPhone|iPad|iPod/i.test(ua) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isIOSAltBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+        var isAndroid = /Android/i.test(ua);
+        var html = "";
+
+        if (isIOSAltBrowser) {
+          html =
+            "<p>On iPhone or iPad, web apps are installed through <strong>Safari</strong>:</p>" +
+            "<ol>" +
+            "<li>Open this page in <strong>Safari</strong>.</li>" +
+            "<li>Tap the <strong>Share</strong> icon (square with upward arrow).</li>" +
+            "<li>Select <strong>Add to Home Screen</strong>, leave <strong>Open as Web App</strong> on, and tap <strong>Add</strong>.</li>" +
+            "</ol>";
+        } else if (isIOS) {
+          html =
+            "<p>Add this portal to your Home Screen as a full-screen app:</p>" +
+            "<ol>" +
+            "<li>Tap the <strong>Share</strong> icon at the bottom (or <strong>...</strong> &rarr; <strong>Share</strong> on newer iOS).</li>" +
+            "<li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>" +
+            "<li>Keep <strong>Open as Web App</strong> turned on (if shown) and tap <strong>Add</strong>.</li>" +
+            "</ol>";
+        } else if (isAndroid) {
+          html =
+            "<p>If this opened inside WhatsApp or Gmail, switch to Chrome first:</p>" +
+            "<ol>" +
+            "<li>Tap <strong>&#8942;</strong> (top right) &rarr; <strong>Open in Chrome</strong>.</li>" +
+            "<li>In Chrome, tap <strong>&#8942;</strong> &rarr; <strong>Install app</strong> (or <strong>Add to Home screen</strong> &rarr; <strong>Install</strong>).</li>" +
+            "<li>Tap <strong>Install</strong> to place <strong>ATC Guild WR</strong> on your phone.</li>" +
+            "</ol>";
+        } else {
+          html =
+            "<p>To install on desktop:</p>" +
+            "<ol>" +
+            "<li>Click the <strong>Install</strong> icon (screen with down arrow) on the right side of the browser address bar.</li>" +
+            "<li>Confirm <strong>Install</strong> to open <strong>ATC Guild WR</strong> in its own window.</li>" +
+            "</ol>";
+        }
+
+        stepsBody.innerHTML = html;
+        modal.style.display = "flex";
+      }
+
+      function closeModal() {
+        modal.style.display = "none";
+      }
+
+      // Capture native Android/Desktop install prompt
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        showBanner();
+      });
+
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        hideBanner();
+        closeModal();
+      });
+
+      installBtn.addEventListener("click", function () {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (choice) {
+            if (choice && choice.outcome === "accepted") {
+              hideBanner();
+            }
+            deferredPrompt = null;
+          });
+        } else {
+          openGuideModal();
+        }
+      });
+
+      dismissBtn.addEventListener("click", function () {
+        saveDismissal();
+        hideBanner();
+      });
+
+      closeModalBtn.addEventListener("click", closeModal);
+      gotItBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      // Show banner on load for iOS and browsers without beforeinstallprompt
+      showBanner();
+    })();
   </script>
 </body>
 </html>
