@@ -862,6 +862,127 @@
       font-weight: 700;
       cursor: pointer;
     }
+    /* ===== 2027 SUBTLE VISUAL REFRESH ===== */
+    :root {
+      --primary: #0b1f3a;
+      --primary-accent: #1d4ed8;
+      --bg: #f3f6fa;
+      --border: #dde5ef;
+      --gold-soft: #c9a86a;
+    }
+
+    body {
+      background-color: #f3f6fa;
+      background-image:
+        radial-gradient(ellipse 90% 420px at 50% -60px, rgba(37, 99, 235, 0.10), transparent 70%),
+        radial-gradient(ellipse 60% 280px at 85% 0px, rgba(201, 168, 106, 0.11), transparent 70%);
+      background-repeat: no-repeat;
+    }
+
+    /* Refined navy-to-blue bar with a whisper of warm gold */
+    .top-accent-bar {
+      height: 3.5px;
+      background: linear-gradient(90deg, #0b1f3a 0%, #1d4ed8 45%, #c9a86a 78%, #0b1f3a 100%);
+    }
+
+    /* Cleaner frosted sticky nav */
+    .nav-wrapper {
+      top: 3.5px;
+      background: rgba(248, 250, 252, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+    }
+    .nav-segmented {
+      background: rgba(226, 232, 240, 0.65);
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .nav-btn {
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: #0b1f3a;
+      box-shadow: 0 2px 10px rgba(11, 31, 58, 0.09);
+    }
+
+    /* Airier card with crisp layered elevation */
+    .card {
+      border-radius: 22px;
+      padding: 28px 22px 24px 22px;
+      border: 1px solid rgba(203, 213, 225, 0.6);
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.03),
+        0 10px 30px -10px rgba(11, 31, 58, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Executive squircle emblem with subtle champagne halo */
+    .header-logo-wrap {
+      border-radius: 22px;
+      padding: 3px;
+      background: linear-gradient(145deg, #0b1f3a 0%, #1e40af 62%, #c9a86a 100%);
+      box-shadow:
+        0 10px 24px -8px rgba(11, 31, 58, 0.28),
+        0 0 0 4px rgba(201, 168, 106, 0.12);
+    }
+    .header-logo {
+      border-radius: 18px;
+    }
+
+    /* Slightly crisper header & micro-badge */
+    .header h1 {
+      color: #0b1f3a;
+      letter-spacing: -0.45px;
+    }
+    .year-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1.5px 7px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #8a6d36;
+      background: linear-gradient(135deg, #fcf8ee 0%, #f5ecd7 100%);
+      border: 1px solid rgba(201, 168, 106, 0.45);
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    /* Softer input & refined focus glow */
+    input[type="text"], input[type="number"] {
+      background: #f8fafc;
+      border-color: #dbe4ef;
+      border-radius: 13px;
+    }
+    input[type="text"]:focus, input[type="number"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.11);
+    }
+
+    /* Deeper aviation-navy button with delicate top specular edge */
+    button.btn {
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #173a7a 60%, #1d4ed8 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 6px 18px -6px rgba(11, 31, 58, 0.35);
+    }
+    button.btn:hover {
+      background: linear-gradient(135deg, #0f294d 0%, #1e40af 55%, #2563eb 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 10px 22px -6px rgba(29, 78, 216, 0.35);
+    }
+
+    /* Subtle dark-champagne polish on the Install App banner */
+    .install-banner {
+      background: linear-gradient(135deg, #0b1f3a 0%, #14325c 100%);
+      border: 1px solid rgba(201, 168, 106, 0.28);
+      border-radius: 14px;
+    }
+    /* ===== END 2027 REFRESH ===== */
+    
   </style>
 </head>
 <body>
@@ -896,11 +1017,11 @@
             <img src="3ebb9976-128a-49ce-a2a3-711bb2c45110.jpg" alt="Guild Logo" class="header-logo" onerror="this.src='https://placehold.co/80x80?text=ATC+WR'" />
           </div>
           <h1>ATC Guild (India) — WR</h1>
-          <h2>Membership Dues Portal</h2>
+          <h2>Membership Dues Portal <span class="year-pill">2027</span></h2>
         </div>
         
         <!-- NEW YEAR 2027 GREETING BANNER -->
-        <div style="background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); border: 1px solid #c7d2fe; color: #1e3a8a; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+        <div style="background: linear-gradient(135deg, #fdfaf3 0%, #f7f1e3 100%); border: 1px solid rgba(201, 168, 106, 0.45); color: #6b5324; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px;">
           <span>✨</span>
           <span>Wishing all ATCOs &amp; families across WR a safe &amp; prosperous New Year 2027!</span>
           <span>✨</span>
